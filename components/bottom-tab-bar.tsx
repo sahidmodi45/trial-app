@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, LayoutDashboard, Search, User } from "lucide-react"
+import { Home, LayoutDashboard, Search, Settings, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-// Profile sits under /dashboard, so Dashboard must not claim it too.
+const under = (p: string, base: string) => p === base || p.startsWith(`${base}/`)
+
+// Profile and Settings sit under /dashboard, so Dashboard must not claim them too.
 const tabs = [
   { label: "Home", href: "/", icon: Home, isActive: (p: string) => p === "/" },
   {
@@ -19,14 +21,19 @@ const tabs = [
     href: "/dashboard",
     icon: LayoutDashboard,
     isActive: (p: string) =>
-      (p === "/dashboard" || p.startsWith("/dashboard/")) &&
-      !p.startsWith("/dashboard/profile"),
+      under(p, "/dashboard") && !under(p, "/dashboard/profile") && !under(p, "/dashboard/settings"),
   },
   {
     label: "Profile",
     href: "/dashboard/profile",
     icon: User,
-    isActive: (p: string) => p.startsWith("/dashboard/profile"),
+    isActive: (p: string) => under(p, "/dashboard/profile"),
+  },
+  {
+    label: "Settings",
+    href: "/dashboard/settings",
+    icon: Settings,
+    isActive: (p: string) => under(p, "/dashboard/settings"),
   },
 ]
 
@@ -36,7 +43,7 @@ export function BottomTabBar() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="grid h-16 grid-cols-4">
+      <ul className="grid h-16 grid-cols-5">
         {tabs.map(({ label, href, icon: Icon, isActive }) => {
           const active = isActive(pathname)
           return (

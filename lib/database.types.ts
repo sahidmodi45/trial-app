@@ -41,17 +41,26 @@ export type Database = {
     Tables: {
       contact_details: {
         Row: {
+          address_line: string | null
+          locality: string | null
           phone: string
+          pincode: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          address_line?: string | null
+          locality?: string | null
           phone: string
+          pincode?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          address_line?: string | null
+          locality?: string | null
           phone?: string
+          pincode?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -128,6 +137,7 @@ export type Database = {
       }
       creative_profiles: {
         Row: {
+          accepting_bookings: boolean
           area: string | null
           bio: string | null
           created_at: string
@@ -138,6 +148,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          accepting_bookings?: boolean
           area?: string | null
           bio?: string | null
           created_at?: string
@@ -148,6 +159,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          accepting_bookings?: boolean
           area?: string | null
           bio?: string | null
           created_at?: string
@@ -266,6 +278,38 @@ export type Database = {
           role?: string
         }
         Relationships: []
+      }
+      user_settings: {
+        Row: {
+          best_time: string
+          default_browse_city: string | null
+          preferred_contact: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_time?: string
+          default_browse_city?: string | null
+          preferred_contact?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_time?: string
+          default_browse_city?: string | null
+          preferred_contact?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

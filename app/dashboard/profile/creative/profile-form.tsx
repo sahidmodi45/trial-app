@@ -6,15 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { BackLink } from "@/components/profile/back-link";
+import { CATEGORY_LABELS } from "@/lib/labels";
 import { CREATIVE_CATEGORIES } from "@/lib/validation";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_LABELS: Record<(typeof CREATIVE_CATEGORIES)[number], string> = {
-  photographer: "Photographer",
-  videographer: "Videographer",
-  editor: "Editor",
-  artist: "Artist",
-};
 
 const MAX_PACKAGES = 3;
 
@@ -62,7 +57,8 @@ export function ProfileForm({ initial }: Props) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-4 py-12">
+    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-4 py-8">
+      <BackLink href="/dashboard/profile">Profile</BackLink>
       <h1 className="mb-6 text-2xl font-semibold">Your creative profile</h1>
       <form action={formAction} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">

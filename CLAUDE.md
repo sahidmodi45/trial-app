@@ -20,24 +20,30 @@ npm run seed:demo [-- --remove]   add or remove demo creatives (needs SUPABASE_S
 
 app/                  pages; each page's writes live in actions.ts next to it (Server Actions)
 components/ui/        shadcn components; add with "npx shadcn@latest add <name>"; do not hand-edit
-components/           app components grouped by feature (landing, creatives, bookings)
+components/           app components grouped by feature (landing, profile, ...)
 lib/supabase/         clients: client.ts (browser), server.ts (server), proxy.ts (session refresh)
 lib/auth.ts           getUser / requireUser / requireProfile; use these to protect pages
 lib/validation.ts     zod schemas for every form
-lib/format.ts, storage.ts, whatsapp.ts, cities.ts, types.ts   helpers
+lib/format.ts, storage.ts, labels.ts, settings.ts, cities.ts   helpers
 supabase/migrations/  the database schema, in order
 docs/                 ARCHITECTURE.md (how it works), RUNBOOK.md (how to operate it)
 
-## Data (details in docs/ARCHITECTURE.md)
+## Data (the migrations are the source of truth)
 
-profiles (role client|creative, name, city), contact_details (phone, private), categories, creatives (one per creative: category, bio, price), portfolio_items (image paths), bookings (status pending|accepted|declined|cancelled).
-Images: public bucket "media", path <user_id>/portfolio/<uuid>.webp. The DB stores paths; lib/storage.ts turns them into URLs.
+profiles (role client|creative, full_name, city, avatar_path; creatives public, clients visible only to themselves)
+contact_details (phone +91XXXXXXXXXX, address_line, locality, pincode; private to the owner)
+user_settings (preferred_contact, best_time, default_browse_city; private; a missing row means the defaults in lib/settings.ts)
+creative_profiles (slug, bio, instagram, area, published, accepting_bookings; one per creative)
+creative_categories, creative_packages (name, price in rupees), portfolio_photos, portfolio_videos
+bookings (status pending|accepted|declined|cancelled): not built yet.
+Buckets (public): "portfolio" (webp photos), "portfolio-videos", "avatars" (webp). Paths are <user_id>/...; the DB stores paths and lib/storage.ts turns them into URLs.
+Upserts fail with 42501 because user_id has no update grant: select, then insert or update.
 
 ## Security rules (enforced in the database; never rely on the UI alone)
 
 - Every table has RLS on and explicit GRANTs in its migration. A new table without grants fails with "permission denied".
 - Creatives, portfolios, categories and basic profiles are public. Users edit only their own data.
-- Phone numbers live only in contact_details. They are visible to the owner, and to the other person on an ACCEPTED booking.
+- Phone numbers and addresses live only in contact_details. They are visible to the owner, and to the other person on an ACCEPTED booking.
 - Bookings are visible only to their client and creative. Status changes ONLY through the set_booking_status database function: the creative accepts or declines a pending booking; the client cancels a pending or accepted one.
 - The secret key (SUPABASE_SECRET_KEY) is only for scripts/. Never import it in app/ or components/, and never prefix it NEXT_PUBLIC_.
 - On the server, identify the user with lib/auth.ts (getClaims inside). Never trust getSession() on the server.
@@ -63,5 +69,6 @@ One branch per change (git switch -c <name>/<task>) -> commit -> push -> gh pr c
 
 ## Status
 
-Built: config, layout, header, footer, landing (hero, category tiles, how-it-works, creator CTA).
-Next: TBD.
+Built: config, layout, header, footer, landing (hero, category tiles, how-it-works, creator CTA), auth + onboarding, bottom tab bar (Home, Browse, Dashboard, Profile, Settings), creative profile editor (/dashboard/profile/creative), profile view (/dashboard/profile) and edit with avatar upload (/dashboard/profile/edit), settings (contact preferences, default browse city, publish / accepting-bookings switches, theme, change password, log out).
+Next: portfolio photo upload, browse page (preselect user_settings.default_browse_city), public creative page /c/<slug>, bookings.
+Later: email change, account deletion, notifications, language.

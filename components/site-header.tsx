@@ -57,9 +57,21 @@ export async function SiteHeader() {
             <>
               <Link
                 href="/dashboard"
-                className={buttonVariants({ variant: "outline" })}
+                className={buttonVariants({ variant: "ghost" })}
               >
                 Dashboard
+              </Link>
+              <Link
+                href="/dashboard/profile"
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                Profile
+              </Link>
+              <Link
+                href="/dashboard/settings"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Settings
               </Link>
               <form action={signOut}>
                 <button

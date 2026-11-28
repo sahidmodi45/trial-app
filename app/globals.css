@@ -130,8 +130,10 @@
   --good-soft: oklch(0.302 0.042 162.3);
 }
 
+/* Fallback before next-themes sets a class (e.g. JavaScript off). Once a
+   "light" or "dark" class is on <html>, that choice wins. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light):not(.dark) {
     --background: oklch(0.185 0.016 279.1);
     --foreground: oklch(0.947 0.009 279.7);
     --card: oklch(0.234 0.023 277.1);

@@ -13,7 +13,7 @@ export async function saveCreativeProfile(
   _prevState: ActionState | undefined,
   formData: FormData,
 ): Promise<ActionState> {
-  const { user, profile } = await requireProfile("/dashboard/profile");
+  const { user, profile } = await requireProfile("/dashboard/profile/creative");
   if (profile.role !== "creative") return { error: "Only creatives can have a profile." };
 
   // Package rows arrive as parallel lists, one entry per row in the form.
@@ -81,6 +81,8 @@ export async function saveCreativeProfile(
     if (packagesError) return { error: SAVE_ERROR };
   }
 
+  revalidatePath("/dashboard/profile/creative");
   revalidatePath("/dashboard/profile");
+  revalidatePath("/dashboard/settings");
   return { success: "Profile saved" };
 }
