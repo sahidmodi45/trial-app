@@ -37,3 +37,62 @@ export const onboardingSchema = z.object({
   city: z.enum(CITIES, { message: "Select a city" }),
   phone,
 })
+
+export const CREATIVE_CATEGORIES = ["photographer", "videographer", "editor", "artist"] as const
+
+// Empty optional fields are stored as null, not "".
+const optionalText = (max: number, error: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error })
+    .transform((s) => s || null)
+
+// People paste "@riya.clicks" or "https://www.instagram.com/riya.clicks/?hl=en";
+// only the handle is stored.
+const instagram = z
+  .string()
+  .trim()
+  .transform((s) =>
+    s
+      .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "")
+      .replace(/^@/, "")
+      .replace(/[/?#].*$/, ""),
+  )
+  .refine((s) => s === "" || /^[A-Za-z0-9._]{1,30}$/.test(s), {
+    error: "Enter a valid Instagram handle",
+  })
+  .transform((s) => s || null)
+
+const creativePackage = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, { error: "Package name must be at least 2 characters" })
+    .max(60, { error: "Package name must be 60 characters or fewer" }),
+  // Up to 9 digits so it always fits the integer column.
+  price: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{1,9}$/, { error: "Enter each package price in whole rupees" })
+    .transform(Number),
+  description: optionalText(300, "Package description must be 300 characters or fewer"),
+})
+
+export const creativeProfileSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(3, { error: "Link must be at least 3 characters" })
+    .max(40, { error: "Link must be 40 characters or fewer" })
+    .regex(/^[a-z0-9-]+$/, { error: "Link can only use lowercase letters, numbers and hyphens" }),
+  categories: z
+    .array(z.enum(CREATIVE_CATEGORIES, { message: "Pick a valid category" }))
+    .min(1, { error: "Pick at least one category" })
+    .transform((list) => [...new Set(list)]),
+  bio: optionalText(300, "Bio must be 300 characters or fewer"),
+  instagram,
+  area: optionalText(60, "Area must be 60 characters or fewer"),
+  packages: z.array(creativePackage).max(3, { error: "You can add at most 3 packages" }),
+})
