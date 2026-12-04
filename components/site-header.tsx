@@ -20,17 +20,15 @@ export async function SiteHeader() {
           Trial App
         </Link>
 
-        {/* Phones: Browse and Dashboard live in the bottom tab bar. */}
+        {/* Phones: Browse and Dashboard live in the bottom tab bar; Log out is in Settings. */}
         <nav className="flex items-center gap-2 md:hidden">
           {user ? (
-            <form action={signOut}>
-              <button
-                type="submit"
-                className={cn(buttonVariants({ variant: "outline" }), tap)}
-              >
-                Log out
-              </button>
-            </form>
+            <Link
+              href="/dashboard/bookings"
+              className={cn(buttonVariants({ variant: "outline" }), tap)}
+            >
+              Bookings
+            </Link>
           ) : (
             <>
               <Link
@@ -60,6 +58,12 @@ export async function SiteHeader() {
                 className={buttonVariants({ variant: "ghost" })}
               >
                 Dashboard
+              </Link>
+              <Link
+                href="/dashboard/bookings"
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                Bookings
               </Link>
               <Link
                 href="/dashboard/profile"

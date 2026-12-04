@@ -27,6 +27,7 @@ export async function saveCreativeProfile(
     bio: formData.get("bio") ?? "",
     instagram: formData.get("instagram") ?? "",
     area: formData.get("area") ?? "",
+    asap_surcharge_pct: formData.get("asap_surcharge_pct") ?? "",
     packages: names.map((name, i) => ({
       name,
       price: prices[i],
@@ -35,7 +36,7 @@ export async function saveCreativeProfile(
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const { slug, categories, bio, instagram, area, packages } = parsed.data;
+  const { slug, categories, bio, instagram, area, packages, asap_surcharge_pct } = parsed.data;
   const supabase = await createClient();
 
   const { data: existing, error: readError } = await supabase
@@ -49,11 +50,11 @@ export async function saveCreativeProfile(
   const { error: profileError } = existing
     ? await supabase
         .from("creative_profiles")
-        .update({ slug, bio, instagram, area })
+        .update({ slug, bio, instagram, area, asap_surcharge_pct })
         .eq("user_id", user.id)
     : await supabase
         .from("creative_profiles")
-        .insert({ user_id: user.id, slug, bio, instagram, area });
+        .insert({ user_id: user.id, slug, bio, instagram, area, asap_surcharge_pct });
   if (profileError?.code === "23505") return { error: "That link is taken, try another" };
   if (profileError) return { error: SAVE_ERROR };
 
@@ -84,5 +85,8 @@ export async function saveCreativeProfile(
   revalidatePath("/dashboard/profile/creative");
   revalidatePath("/dashboard/profile");
   revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/browse");
+  revalidatePath(`/c/${slug}`);
   return { success: "Profile saved" };
 }

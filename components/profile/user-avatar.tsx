@@ -17,18 +17,20 @@ export function UserAvatar({
   path,
   src: override,
   className,
+  fallbackClassName,
 }: {
   name: string
   path: string | null
   // A local preview (blob: URL) shown before the server copy is ready.
   src?: string | null
   className?: string
+  fallbackClassName?: string
 }) {
   const src = override ?? avatarUrl(path)
   return (
     <Avatar className={cn("size-20", className)}>
       {src && <AvatarImage src={src} alt="" />}
-      <AvatarFallback className="text-xl font-semibold">{initials(name)}</AvatarFallback>
+      <AvatarFallback className={cn("text-xl font-semibold", fallbackClassName)}>{initials(name)}</AvatarFallback>
     </Avatar>
   )
 }

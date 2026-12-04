@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -30,11 +31,14 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     template: "%s | Trial App",
     default: "Trial App",
   },
-  description: "Find and book photographers, videographers, editors and artists near you.",
+  description:
+    "Book photographers, musicians, chefs, DJs, makeup artists and more in Delhi NCR and Mumbai. Available today or any day.",
+  openGraph: { type: "website", siteName: "Trial App", locale: "en_IN" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

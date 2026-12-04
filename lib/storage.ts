@@ -11,3 +11,7 @@ export function avatarUrl(path: string | null | undefined): string | null {
 export function portfolioUrl(path: string): string {
   return publicUrl("portfolio", path)
 }
+
+export function portfolioVideoUrl(path: string): string {
+  return publicUrl("portfolio-videos", path)
+}

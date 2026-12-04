@@ -25,6 +25,7 @@ export function BrowsePrefsForm({ initial }: { initial: string | null }) {
           defaultValue={city}
           onChange={setCity}
           includeAll
+          includeRegions
           allLabel="No default"
         />
       </div>

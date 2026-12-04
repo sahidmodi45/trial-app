@@ -11,7 +11,7 @@ import { CATEGORY_LABELS } from "@/lib/labels";
 import { CREATIVE_CATEGORIES } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
-const MAX_PACKAGES = 3;
+const MAX_PACKAGES = 5;
 
 type PackageRow = { key: string; name: string; price: string; description: string };
 
@@ -22,6 +22,7 @@ type Props = {
     bio: string;
     instagram: string;
     area: string;
+    asap_surcharge_pct: string;
     packages: PackageRow[];
   };
 };
@@ -36,6 +37,7 @@ export function ProfileForm({ initial }: Props) {
   const [instagram, setInstagram] = useState(initial.instagram);
   const [area, setArea] = useState(initial.area);
   const [packages, setPackages] = useState(initial.packages);
+  const [surcharge, setSurcharge] = useState(initial.asap_surcharge_pct);
   const nextKey = useRef(0);
 
   function toggleCategory(category: string, checked: boolean) {
@@ -158,7 +160,7 @@ export function ProfileForm({ initial }: Props) {
             id="area"
             name="area"
             maxLength={60}
-            placeholder="e.g. Indiranagar"
+            placeholder="e.g. Hauz Khas or Bandra West"
             value={area}
             onChange={(e) => setArea(e.target.value)}
             className="h-11"
@@ -166,7 +168,7 @@ export function ProfileForm({ initial }: Props) {
         </div>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-medium">Packages (optional, up to 3)</legend>
+          <legend className="mb-1 text-sm font-medium">Packages (add at least one to publish, up to 5)</legend>
           {packages.map((pkg, i) => (
             <div key={pkg.key} className="flex flex-col gap-3 rounded-lg border p-3">
               <div className="flex flex-col gap-2">
@@ -230,6 +232,29 @@ export function ProfileForm({ initial }: Props) {
             </Button>
           )}
         </fieldset>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="asap_surcharge_pct">Urgent booking fee (optional)</Label>
+          <div className="flex gap-2">
+            <Input
+              id="asap_surcharge_pct"
+              name="asap_surcharge_pct"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={3}
+              placeholder="0"
+              value={surcharge}
+              onChange={(e) => setSurcharge(e.target.value)}
+              className="h-11"
+            />
+            <span className="flex h-11 items-center rounded-lg border bg-muted px-3 text-muted-foreground">
+              %
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Added to your package price when a client books you for &ldquo;as soon as possible&rdquo;.
+          </p>
+        </div>
 
         {state?.error && (
           <p className="text-sm text-destructive" aria-live="polite">

@@ -4,9 +4,34 @@ import type { BEST_TIMES, CREATIVE_CATEGORIES, PREFERRED_CONTACTS } from "@/lib/
 export const CATEGORY_LABELS: Record<(typeof CREATIVE_CATEGORIES)[number], string> = {
   photographer: "Photographer",
   videographer: "Videographer",
-  editor: "Editor",
-  artist: "Artist",
+  editor: "Video editor",
+  musician: "Musician",
+  dj: "DJ",
+  chef: "Chef",
+  artist: "Painter & artist",
+  fashion_designer: "Fashion designer",
+  makeup_artist: "Makeup artist",
 }
+
+// Plural headings for browse ("Photographers in Delhi NCR").
+export const CATEGORY_PLURALS: Record<(typeof CREATIVE_CATEGORIES)[number], string> = {
+  photographer: "Photographers",
+  videographer: "Videographers",
+  editor: "Video editors",
+  musician: "Musicians",
+  dj: "DJs",
+  chef: "Chefs",
+  artist: "Painters & artists",
+  fashion_designer: "Fashion designers",
+  makeup_artist: "Makeup artists",
+}
+
+export const BOOKING_STATUS_LABELS = {
+  pending: "Waiting for reply",
+  accepted: "Confirmed",
+  declined: "Declined",
+  cancelled: "Cancelled",
+} as const
 
 export const PREFERRED_CONTACT_LABELS: Record<(typeof PREFERRED_CONTACTS)[number], string> = {
   whatsapp: "WhatsApp",

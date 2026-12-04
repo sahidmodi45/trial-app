@@ -10,18 +10,19 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 
 const ROLES = [
-  { value: "client", label: "I want to hire a creative" },
-  { value: "creative", label: "I'm a creative" },
+  { value: "client", label: "I want to hire a creative", hint: "Book photographers, chefs, DJs and more" },
+  { value: "creative", label: "I'm a creative", hint: "Get booked for your work" },
 ] as const;
 
-export function OnboardingForm() {
+export function OnboardingForm({ initialRole, next }: { initialRole: string; next: string }) {
   const [state, formAction, pending] = useActionState(completeOnboarding, undefined);
-  const [role, setRole] = useState<string>("");
+  const [role, setRole] = useState<string>(initialRole);
 
   return (
     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-4 py-12">
       <h1 className="mb-6 text-2xl font-semibold">Welcome! Tell us about you</h1>
       <form action={formAction} className="flex flex-col gap-4">
+        <input type="hidden" name="next" value={next} />
         <RadioGroup
           name="role"
           required
@@ -39,7 +40,10 @@ export function OnboardingForm() {
               )}
             >
               <RadioGroupItem value={option.value} />
-              {option.label}
+              <span>
+                <span className="block">{option.label}</span>
+                <span className="block text-sm font-normal text-muted-foreground">{option.hint}</span>
+              </span>
             </label>
           ))}
         </RadioGroup>
@@ -57,6 +61,7 @@ export function OnboardingForm() {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="city">City</Label>
+          <p className="text-xs text-muted-foreground">We&apos;re live in Delhi NCR and Mumbai. More cities soon.</p>
           <CitySelect name="city" required />
         </div>
         <div className="flex flex-col gap-2">

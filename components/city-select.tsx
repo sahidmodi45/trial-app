@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react"
 
-import { CITIES } from "@/lib/cities"
+import { REGION_NAMES, REGIONS, isCity, isRegion } from "@/lib/cities"
 
 // A native <select> so it works without JavaScript and submits with any form.
 export function CitySelect({
@@ -9,6 +9,7 @@ export function CitySelect({
   required,
   includeAll,
   allLabel = "All cities",
+  includeRegions,
   onChange,
 }: {
   name: string
@@ -16,10 +17,15 @@ export function CitySelect({
   required?: boolean
   includeAll?: boolean
   allLabel?: string
+  // Adds "All of Delhi NCR" style options, for filters.
+  includeRegions?: boolean
   // Pass to control it, so a form action's reset can't change the choice.
   onChange?: (value: string) => void
 }) {
-  const value = defaultValue ?? ""
+  // A city we no longer list (from before the NCR + Mumbai launch) shows as
+  // unselected, so saving never silently swaps it for the first option.
+  const known = defaultValue && (isCity(defaultValue) || (includeRegions && isRegion(defaultValue)))
+  const value = known ? defaultValue : ""
   const controlled = onChange
     ? { value, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value) }
     : { defaultValue: value }
@@ -42,10 +48,19 @@ export function CitySelect({
             </option>
           )
         )}
-        {CITIES.map((city) => (
-          <option key={city} value={city} className="bg-popover text-popover-foreground">
-            {city}
-          </option>
+        {REGION_NAMES.map((region) => (
+          <optgroup key={region} label={region} className="bg-popover text-popover-foreground">
+            {includeRegions && (
+              <option value={region} className="bg-popover text-popover-foreground">
+                All of {region}
+              </option>
+            )}
+            {REGIONS[region].map((city) => (
+              <option key={city} value={city} className="bg-popover text-popover-foreground">
+                {city}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
       <ChevronDown

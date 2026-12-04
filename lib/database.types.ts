@@ -39,6 +39,94 @@ export type Database = {
   }
   public: {
     Tables: {
+      bookings: {
+        Row: {
+          budget: number | null
+          city: string
+          client_id: string
+          created_at: string
+          creative_id: string
+          details: string | null
+          event_date: string
+          id: string
+          package_id: string | null
+          package_name: string | null
+          package_price: number | null
+          quoted_price: number | null
+          responded_at: string | null
+          start_time: string | null
+          status: string
+          status_note: string | null
+          updated_at: string
+          urgency: string
+          venue: string
+        }
+        Insert: {
+          budget?: number | null
+          city: string
+          client_id: string
+          created_at?: string
+          creative_id: string
+          details?: string | null
+          event_date: string
+          id?: string
+          package_id?: string | null
+          package_name?: string | null
+          package_price?: number | null
+          quoted_price?: number | null
+          responded_at?: string | null
+          start_time?: string | null
+          status?: string
+          status_note?: string | null
+          updated_at?: string
+          urgency: string
+          venue: string
+        }
+        Update: {
+          budget?: number | null
+          city?: string
+          client_id?: string
+          created_at?: string
+          creative_id?: string
+          details?: string | null
+          event_date?: string
+          id?: string
+          package_id?: string | null
+          package_name?: string | null
+          package_price?: number | null
+          quoted_price?: number | null
+          responded_at?: string | null
+          start_time?: string | null
+          status?: string
+          status_note?: string | null
+          updated_at?: string
+          urgency?: string
+          venue?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "creative_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "bookings_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "creative_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_details: {
         Row: {
           address_line: string | null
@@ -139,8 +227,11 @@ export type Database = {
         Row: {
           accepting_bookings: boolean
           area: string | null
+          asap_surcharge_pct: number
+          available_until: string | null
           bio: string | null
           created_at: string
+          featured: boolean
           instagram: string | null
           published: boolean
           slug: string
@@ -150,8 +241,11 @@ export type Database = {
         Insert: {
           accepting_bookings?: boolean
           area?: string | null
+          asap_surcharge_pct?: number
+          available_until?: string | null
           bio?: string | null
           created_at?: string
+          featured?: boolean
           instagram?: string | null
           published?: boolean
           slug: string
@@ -161,8 +255,11 @@ export type Database = {
         Update: {
           accepting_bookings?: boolean
           area?: string | null
+          asap_surcharge_pct?: number
+          available_until?: string | null
           bio?: string | null
           created_at?: string
+          featured?: boolean
           instagram?: string | null
           published?: boolean
           slug?: string
@@ -279,6 +376,94 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          booking_id: string
+          client_id: string
+          comment: string | null
+          created_at: string
+          creative_id: string
+          rating: number
+          reviewer_name: string
+          updated_at: string
+        }
+        Insert: {
+          booking_id: string
+          client_id: string
+          comment?: string | null
+          created_at?: string
+          creative_id: string
+          rating: number
+          reviewer_name: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string
+          client_id?: string
+          comment?: string | null
+          created_at?: string
+          creative_id?: string
+          rating?: number
+          reviewer_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "creative_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      saved_creatives: {
+        Row: {
+          created_at: string
+          creative_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          creative_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          creative_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_creatives_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "creative_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "saved_creatives_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_settings: {
         Row: {
           best_time: string
@@ -313,10 +498,46 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      creative_ratings: {
+        Row: {
+          average: number | null
+          count: number | null
+          creative_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "creative_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      request_booking: {
+        Args: {
+          p_budget: number | null
+          p_city: string
+          p_creative_id: string
+          p_details: string | null
+          p_event_date: string | null
+          p_package_id: string | null
+          p_start_time: string | null
+          p_urgency: string
+          p_venue: string
+        }
+        Returns: string
+      }
+      set_booking_status: {
+        Args: { p_booking_id: string; p_note?: string | null; p_status: string }
+        Returns: undefined
+      }
+      submit_review: {
+        Args: { p_booking_id: string; p_comment: string | null; p_rating: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

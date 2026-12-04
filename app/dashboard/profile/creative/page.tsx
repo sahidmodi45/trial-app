@@ -42,6 +42,7 @@ export default async function ProfilePage() {
         bio: creative.data?.bio ?? "",
         instagram: creative.data?.instagram ?? "",
         area: creative.data?.area ?? "",
+        asap_surcharge_pct: String(creative.data?.asap_surcharge_pct ?? 0),
         packages: packages.data.map((pkg) => ({
           key: pkg.id,
           name: pkg.name,

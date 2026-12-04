@@ -2,7 +2,7 @@
 
 # Trial App
 
-An "Urban Company for creative services" in India. Clients find and book creatives (photographers, videographers, editors, artists). Creatives list a profile and a portfolio. A client sends a booking request; the creative accepts or declines; once it is accepted, both see each other's phone number and a WhatsApp button. No payments, no chat.
+An "Urban Company for creative services" in India. Clients find and book creatives (photographers, videographers, editors, musicians, DJs, chefs, painters, fashion designers, makeup artists) in Delhi NCR and Mumbai (lib/cities.ts). Creatives list a profile and a portfolio. A client sends a booking request, either "as soon as possible" or for a date and time; the creative accepts or declines; once it is accepted, both see each other's phone number and a WhatsApp button. No payments, no chat. Premium ("featured") listings are sold offline and switched on by an admin.
 
 ## Stack
 
@@ -33,9 +33,11 @@ docs/                 ARCHITECTURE.md (how it works), RUNBOOK.md (how to operate
 profiles (role client|creative, full_name, city, avatar_path; creatives public, clients visible only to themselves)
 contact_details (phone +91XXXXXXXXXX, address_line, locality, pincode; private to the owner)
 user_settings (preferred_contact, best_time, default_browse_city; private; a missing row means the defaults in lib/settings.ts)
-creative_profiles (slug, bio, instagram, area, published, accepting_bookings; one per creative)
+creative_profiles (slug, bio, instagram, area, published, accepting_bookings, available_until (the "Available now" window, max 12 h), asap_surcharge_pct, featured (admin only: no grant; set it in the SQL editor); one per creative)
 creative_categories, creative_packages (name, price in rupees), portfolio_photos, portfolio_videos
-bookings (status pending|accepted|declined|cancelled): not built yet.
+bookings (status pending|accepted|declined|cancelled, urgency asap|scheduled, package name/price copied at request time). No insert/update grants: created by the request_booking function, changed by set_booking_status.
+reviews (one per accepted booking, written by the client after the event date through submit_review; public), creative_ratings (view: average and count per creative)
+saved_creatives (a user's shortlist; private)
 Buckets (public): "portfolio" (webp photos), "portfolio-videos", "avatars" (webp). Paths are <user_id>/...; the DB stores paths and lib/storage.ts turns them into URLs.
 Upserts fail with 42501 because user_id has no update grant: select, then insert or update.
 
@@ -69,6 +71,6 @@ One branch per change (git switch -c <name>/<task>) -> commit -> push -> gh pr c
 
 ## Status
 
-Built: config, layout, header, footer, landing (hero, category tiles, how-it-works, creator CTA), auth + onboarding, bottom tab bar (Home, Browse, Dashboard, Profile, Settings), creative profile editor (/dashboard/profile/creative), profile view (/dashboard/profile) and edit with avatar upload (/dashboard/profile/edit), settings (contact preferences, default browse city, publish / accepting-bookings switches, theme, change password, log out).
-Next: portfolio photo upload, browse page (preselect user_settings.default_browse_city), public creative page /c/<slug>, bookings.
-Later: email change, account deletion, notifications, language.
+Built: config, layout, header, footer, landing (hero, categories, available-now and popular strips, how-it-works, why-us, creator CTA), auth + onboarding (keeps ?next= and ?role= through sign-up), forgot/reset password, bottom tab bar, creative profile editor (up to 5 packages, urgent fee), profile view and edit with avatar upload, settings, portfolio manager (/dashboard/portfolio: photos with cover and order, video links and short uploads), browse (/browse: category, city or region, available now, name search; preselects default_browse_city), public creative page (/c/<slug>: gallery, videos, packages, reviews, save, share), booking request (/c/<slug>/book: package or custom, ASAP or scheduled), bookings list and detail (/dashboard/bookings: accept, decline, cancel, contact reveal with WhatsApp and call, reviews), dashboards for both roles (setup checklist, available-now toggle, requests, upcoming), saved creatives (/dashboard/saved), help, terms, privacy, 404/error/loading pages, sitemap, robots, manifest, demo seed script.
+Next: email or push notifications for new requests (pages auto-refresh every 30 s for now), admin page for featured listings and moderation.
+Later: payments and commission (Razorpay), email change, account deletion, language.
