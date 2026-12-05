@@ -33,7 +33,7 @@ export async function changeBookingStatus(
   const { error } = await supabase.rpc("set_booking_status", {
     p_booking_id: booking_id,
     p_status: status,
-    p_note: note,
+    p_note: note ?? undefined,
   })
   if (error) return { error: bookingErrorMessage(error, "Couldn't update the booking. Please try again.") }
 
@@ -61,7 +61,8 @@ export async function submitReview(
   const { error } = await supabase.rpc("submit_review", {
     p_booking_id: booking_id,
     p_rating: rating,
-    p_comment: comment,
+    // An empty comment is stored as null; the generated type misses that.
+    p_comment: comment as string,
   })
   if (error) return { error: bookingErrorMessage(error, "Couldn't save your review. Please try again.") }
 

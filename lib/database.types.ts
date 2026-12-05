@@ -61,6 +61,7 @@ export type Database = {
           urgency: string
           venue: string
         }
+        ComputedFields: never
         Insert: {
           budget?: number | null
           city: string
@@ -136,6 +137,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address_line?: string | null
           locality?: string | null
@@ -167,6 +169,7 @@ export type Database = {
           category: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           user_id: string
@@ -195,6 +198,7 @@ export type Database = {
           price: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -238,6 +242,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepting_bookings?: boolean
           area?: string | null
@@ -285,6 +290,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -321,6 +327,7 @@ export type Database = {
           url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -358,6 +365,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           city: string
@@ -387,6 +395,7 @@ export type Database = {
           reviewer_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           client_id: string
@@ -437,6 +446,7 @@ export type Database = {
           creative_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           creative_id: string
@@ -472,6 +482,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           best_time?: string
           default_browse_city?: string | null
@@ -504,6 +515,7 @@ export type Database = {
           count: number | null
           creative_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "reviews_creative_id_fkey"
@@ -518,24 +530,24 @@ export type Database = {
     Functions: {
       request_booking: {
         Args: {
-          p_budget: number | null
+          p_budget: number
           p_city: string
           p_creative_id: string
-          p_details: string | null
-          p_event_date: string | null
-          p_package_id: string | null
-          p_start_time: string | null
+          p_details: string
+          p_event_date: string
+          p_package_id: string
+          p_start_time: string
           p_urgency: string
           p_venue: string
         }
         Returns: string
       }
       set_booking_status: {
-        Args: { p_booking_id: string; p_note?: string | null; p_status: string }
+        Args: { p_booking_id: string; p_note?: string; p_status: string }
         Returns: undefined
       }
       submit_review: {
-        Args: { p_booking_id: string; p_comment: string | null; p_rating: number }
+        Args: { p_booking_id: string; p_comment: string; p_rating: number }
         Returns: undefined
       }
     }

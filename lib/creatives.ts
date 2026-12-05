@@ -52,7 +52,7 @@ export async function getCreativeCards(filters: Filters = {}): Promise<CreativeC
     .from("creative_profiles")
     .select(
       `user_id, slug, area, featured, available_until, accepting_bookings, created_at,
-       profiles!inner(full_name, city, avatar_path),
+       profiles!creative_profiles_user_id_fkey!inner(full_name, city, avatar_path),
        creative_categories(category),
        creative_packages(price),
        portfolio_photos(path, is_cover, position)`,
@@ -129,7 +129,7 @@ export const getCreativeBySlug = cache(async (slug: string) => {
     .select(
       `user_id, slug, bio, instagram, area, published, accepting_bookings, available_until,
        asap_surcharge_pct, featured, created_at,
-       profiles!inner(full_name, city, avatar_path)`,
+       profiles!creative_profiles_user_id_fkey!inner(full_name, city, avatar_path)`,
     )
     .eq("slug", slug)
     .maybeSingle()

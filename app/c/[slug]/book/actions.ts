@@ -1,5 +1,6 @@
 "use server"
 
+import type { Database } from "@/lib/database.types"
 import { redirect } from "next/navigation"
 import { requireProfile } from "@/lib/auth"
 import { bookingErrorMessage } from "@/lib/bookings"
@@ -32,7 +33,9 @@ export async function requestBooking(
   // Price, dates and availability are checked again inside request_booking;
   // the browser never sends a price.
   const supabase = await createClient()
-  const { data: id, error } = await supabase.rpc("request_booking", {
+  // The generated types mark every argument non-null, but the function takes
+  // null for the optional ones (custom package, ASAP date and time, notes, budget).
+  const args = {
     p_creative_id: b.creative_id,
     p_package_id: b.package_id,
     p_urgency: b.urgency,
@@ -42,7 +45,8 @@ export async function requestBooking(
     p_venue: b.venue,
     p_details: b.details,
     p_budget: b.budget,
-  })
+  } as Database["public"]["Functions"]["request_booking"]["Args"]
+  const { data: id, error } = await supabase.rpc("request_booking", args)
   if (error) return { error: bookingErrorMessage(error, "Couldn't send your request. Please try again.") }
 
   redirect(`/dashboard/bookings/${id}?sent=1`)
