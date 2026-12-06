@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireUser, safeNext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { onboardingSchema } from "@/lib/validation";
 
@@ -38,6 +38,10 @@ export async function completeOnboarding(
     return { error: "Something went wrong saving your phone number. Please try again." };
   }
 
+  // Back to where they were going (e.g. a booking form). Otherwise new
+  // creatives go straight to building their profile.
+  const next = formData.get("next")?.toString();
   // redirect() throws, so it must stay outside any try/catch.
-  redirect("/dashboard");
+  if (next) redirect(safeNext(next));
+  redirect(role === "creative" ? "/dashboard/profile/creative" : "/browse");
 }

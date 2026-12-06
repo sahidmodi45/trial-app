@@ -1,30 +1,29 @@
 import Link from "next/link"
-import { Camera, Video, Film, Palette } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-
-const CATEGORIES = [
-  { slug: "photographer", name: "Photographer", icon: Camera },
-  { slug: "videographer", name: "Videographer", icon: Video },
-  { slug: "editor", name: "Editor", icon: Film },
-  { slug: "artist", name: "Artist", icon: Palette },
-] as const
+import { CATEGORY_LABELS } from "@/lib/labels"
+import { CREATIVE_CATEGORIES } from "@/lib/validation"
+import { CategoryIcon } from "@/components/creatives/category-icon"
 
 export function CategoryTiles() {
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10">
-      <h2 className="mb-4 text-xl font-semibold">Browse by category</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {CATEGORIES.map(({ slug, name, icon: Icon }) => (
-          <Link key={slug} href={`/browse?category=${slug}`}>
-            <Card className="items-center gap-2 py-6 text-center transition-colors hover:bg-muted">
-              <CardContent className="flex flex-col items-center gap-2 px-4">
-                <Icon className="size-6 text-muted-foreground" />
-                <span className="text-sm font-medium">{name}</span>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
+    <section className="mx-auto w-full max-w-5xl px-4 py-10">
+      <h2 className="mb-4 text-2xl font-bold">What do you need?</h2>
+      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
+        {CREATIVE_CATEGORIES.map((slug) => {
+          return (
+            <li key={slug}>
+              <Link
+                href={`/browse?category=${slug}`}
+                className="flex h-full min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-3 text-center transition-colors hover:border-primary hover:bg-accent"
+              >
+                <span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary">
+                  <CategoryIcon category={slug} className="size-5" />
+                </span>
+                <span className="text-xs leading-tight font-medium sm:text-sm">{CATEGORY_LABELS[slug]}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
